@@ -123,24 +123,26 @@ internal fun renderWidget(
 
     if (wide) {
         views.setImageViewResource(R.id.widget_car, appearance.paint.carDrawable())
-        listOf(R.id.widget_lock, R.id.widget_unlock, R.id.widget_find).forEach {
+        listOf(R.id.widget_lock, R.id.widget_unlock, R.id.widget_ac).forEach {
             ink.background(it, R.drawable.widget_btn_dark, R.drawable.widget_btn_light)
         }
         ink.tint(R.id.widget_lock_icon) { it.ink }
         ink.tint(R.id.widget_unlock_icon) { it.text }
-        ink.tint(R.id.widget_find_icon) { it.text }
-        listOf(R.id.widget_lock_text, R.id.widget_unlock_text, R.id.widget_find_text).forEach {
-            ink.text(it) { c -> c.text }
-        }
+        ink.tint(R.id.widget_ac_icon) { if (data.airOn) it.ink else it.text }
+        ink.text(R.id.widget_lock_text) { it.text }
+        ink.text(R.id.widget_unlock_text) { it.text }
+        ink.text(R.id.widget_ac_text) { if (data.airOn) it.ink else it.text }
+        views.setTextViewText(R.id.widget_ac_text, if (data.airOn) "关空调" else "开空调")
     }
 
     if (interactive) {
         views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
         views.setOnClickPendingIntent(R.id.widget_refresh, widgetBroadcast(context, wide, ZoomWidgetActionReceiver.ACTION_REFRESH, null))
         if (wide) {
+            val acCmd = if (data.airOn) ControlCmd.CloseAir else ControlCmd.OpenAir
             views.setOnClickPendingIntent(R.id.widget_lock, widgetBroadcast(context, true, ZoomWidgetActionReceiver.ACTION_CMD, ControlCmd.LockDoor))
             views.setOnClickPendingIntent(R.id.widget_unlock, widgetBroadcast(context, true, ZoomWidgetActionReceiver.ACTION_CMD, ControlCmd.UnLockDoor))
-            views.setOnClickPendingIntent(R.id.widget_find, widgetBroadcast(context, true, ZoomWidgetActionReceiver.ACTION_CMD, ControlCmd.RemoteSearchCar))
+            views.setOnClickPendingIntent(R.id.widget_ac, widgetBroadcast(context, true, ZoomWidgetActionReceiver.ACTION_CMD, acCmd))
         }
     }
     return views

@@ -286,6 +286,7 @@ internal class VehicleSync(
             locked = v.doorsLocked,
             charging = v.charging,
             airOn = v.airOn,
+            airTemp = v.airConditioningSetTemperature,
             plate = s.session?.plate.orEmpty(),
             updatedAt = System.currentTimeMillis(),
             signedIn = s.session != null,

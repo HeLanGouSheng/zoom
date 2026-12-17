@@ -48,6 +48,7 @@ import net.neet.zoom.core.control.VehicleController
 import net.neet.zoom.core.model.ControlChannel
 import net.neet.zoom.core.model.ControlCmd
 import net.neet.zoom.core.model.ControlRequest
+import net.neet.zoom.core.model.splitAirTemperature
 import java.util.concurrent.atomic.AtomicInteger
 
 @EntryPoint
@@ -284,6 +285,7 @@ internal object WidgetActionExecutor {
                         locked = v.doorsLocked,
                         charging = v.charging,
                         airOn = v.airOn,
+                        airTemp = v.airConditioningSetTemperature,
                         plate = session.plate,
                         updatedAt = System.currentTimeMillis(),
                         signedIn = true,
@@ -314,7 +316,13 @@ internal object WidgetActionExecutor {
             openZoomApp(context)
             return
         }
-        when (val r = entry.controller().submitQuick(ControlRequest(cmd))) {
+        val args = if (cmd == ControlCmd.OpenAir) {
+            val (temp, supp) = splitAirTemperature(WidgetSnapshot.read(context).airTemp)
+            mapOf("temperature" to temp, "airTempSupplement" to supp)
+        } else {
+            emptyMap()
+        }
+        when (val r = entry.controller().submitQuick(ControlRequest(cmd, args))) {
             is Outcome.Ok -> {
                 val channel = r.value
                 applyOptimistic(context, cmd)
@@ -369,6 +377,8 @@ internal object WidgetActionExecutor {
         val updated = when (cmd) {
             ControlCmd.LockDoor -> cur.copy(locked = true, updatedAt = System.currentTimeMillis(), signedIn = true)
             ControlCmd.UnLockDoor -> cur.copy(locked = false, updatedAt = System.currentTimeMillis(), signedIn = true)
+            ControlCmd.OpenAir -> cur.copy(airOn = true, updatedAt = System.currentTimeMillis(), signedIn = true)
+            ControlCmd.CloseAir -> cur.copy(airOn = false, updatedAt = System.currentTimeMillis(), signedIn = true)
             else -> cur.copy(updatedAt = System.currentTimeMillis(), signedIn = true)
         }
         WidgetSnapshot.write(context, updated)

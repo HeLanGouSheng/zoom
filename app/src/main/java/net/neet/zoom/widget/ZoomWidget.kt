@@ -111,13 +111,14 @@ internal fun shortcutFor(cmd: ControlCmd): String? = when (cmd) {
     ControlCmd.LockDoor -> MainActivity.SHORTCUT_LOCK
     ControlCmd.UnLockDoor -> MainActivity.SHORTCUT_UNLOCK
     ControlCmd.RemoteSearchCar -> MainActivity.SHORTCUT_SEARCH
+    ControlCmd.OpenAir, ControlCmd.CloseAir -> MainActivity.SHORTCUT_CLIMATE
     else -> null
 }
 
 internal fun busyIcon(cmd: ControlCmd): Int? = when (cmd) {
     ControlCmd.LockDoor -> R.id.widget_lock_icon
     ControlCmd.UnLockDoor -> R.id.widget_unlock_icon
-    ControlCmd.RemoteSearchCar -> R.id.widget_find_icon
+    ControlCmd.OpenAir, ControlCmd.CloseAir -> R.id.widget_ac_icon
     else -> null
 }
 
