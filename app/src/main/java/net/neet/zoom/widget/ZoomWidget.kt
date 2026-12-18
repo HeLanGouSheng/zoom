@@ -119,6 +119,7 @@ internal fun busyIcon(cmd: ControlCmd): Int? = when (cmd) {
     ControlCmd.LockDoor -> R.id.widget_lock_icon
     ControlCmd.UnLockDoor -> R.id.widget_unlock_icon
     ControlCmd.OpenAir, ControlCmd.CloseAir -> R.id.widget_ac_icon
+    ControlCmd.RemoteSearchCar -> R.id.widget_find_icon
     else -> null
 }
 

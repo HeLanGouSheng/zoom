@@ -287,6 +287,8 @@ internal class VehicleSync(
             charging = v.charging,
             airOn = v.airOn,
             airTemp = v.airConditioningSetTemperature,
+            cabinTemp = v.vehicleTemperature,
+            cellTemp = v.health.pack?.takeIf { it.tempSpread >= 0 }?.tempMin?.toString().orEmpty(),
             plate = s.session?.plate.orEmpty(),
             updatedAt = System.currentTimeMillis(),
             signedIn = s.session != null,

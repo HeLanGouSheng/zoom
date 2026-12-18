@@ -101,7 +101,7 @@ fun WidgetPickerDialog(onDismiss: () -> Unit) {
             WidgetOption(
                 wide = true,
                 title = "4×2 控车卡",
-                subtitle = "上面这些 + 锁车 / 解锁 / 空调",
+                subtitle = "上面这些 + 锁车 / 解锁 / 空调 / 寻车",
                 waiting = state == State.Waiting(true),
                 divider = true,
                 onClick = { pick(true) },

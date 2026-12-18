@@ -286,6 +286,8 @@ internal object WidgetActionExecutor {
                         charging = v.charging,
                         airOn = v.airOn,
                         airTemp = v.airConditioningSetTemperature,
+                        cabinTemp = v.vehicleTemperature,
+                        cellTemp = v.health.pack?.takeIf { it.tempSpread >= 0 }?.tempMin?.toString().orEmpty(),
                         plate = session.plate,
                         updatedAt = System.currentTimeMillis(),
                         signedIn = true,

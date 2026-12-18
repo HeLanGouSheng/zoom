@@ -21,6 +21,8 @@ object WidgetSnapshot {
     private const val CHARGING = "charging"
     private const val AIR = "air"
     private const val AIR_TEMP = "air_temp"
+    private const val CABIN_TEMP = "cabin_temp"
+    private const val CELL_TEMP = "cell_temp"
     private const val PLATE = "plate"
     private const val AT = "at"
     private const val SIGNED_IN = "signed_in"
@@ -32,6 +34,8 @@ object WidgetSnapshot {
         val charging: Boolean = false,
         val airOn: Boolean = false,
         val airTemp: String = "",
+        val cabinTemp: String = "",
+        val cellTemp: String = "",
         val plate: String = "",
         val updatedAt: Long = 0L,
         val signedIn: Boolean = false,
@@ -59,6 +63,8 @@ object WidgetSnapshot {
             charging = p.getBoolean(CHARGING, false),
             airOn = p.getBoolean(AIR, false),
             airTemp = p.getString(AIR_TEMP, "").orEmpty(),
+            cabinTemp = p.getString(CABIN_TEMP, "").orEmpty(),
+            cellTemp = p.getString(CELL_TEMP, "").orEmpty(),
             plate = p.getString(PLATE, "").orEmpty(),
             updatedAt = p.getLong(AT, 0L),
             signedIn = p.getBoolean(SIGNED_IN, false),
@@ -74,6 +80,8 @@ object WidgetSnapshot {
             .putBoolean(CHARGING, data.charging)
             .putBoolean(AIR, data.airOn)
             .putString(AIR_TEMP, data.airTemp)
+            .putString(CABIN_TEMP, data.cabinTemp)
+            .putString(CELL_TEMP, data.cellTemp)
             .putLong(AT, data.updatedAt)
             .putBoolean(SIGNED_IN, data.signedIn)
             .apply()
