@@ -72,7 +72,7 @@ class AppearanceStore @Inject constructor(
     fun chargePlan(): ChargePlan = ChargePlan(
         valleyPrice = prefs.getFloat("price_valley", 0f).toDouble(),
         flatPrice = prefs.getFloat("price_flat", 0f).toDouble(),
-        batteryKwh = prefs.getFloat("battery_kwh", 0f).toDouble(),
+        batteryKwh = prefs.getFloat("battery_kwh", 0f).toDouble().let { if (it > 0.0) it else 77.94 },
     )
 
     fun setChargePlan(plan: ChargePlan) {

@@ -1,14 +1,21 @@
 package net.neet.zoom.ui.trips
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,9 +23,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import net.neet.zoom.core.designsystem.component.ZoomButton
+import net.neet.zoom.core.designsystem.component.ZoomButtonStyle
 import net.neet.zoom.core.designsystem.component.ZoomCard
+import net.neet.zoom.core.designsystem.component.ZoomDialog
 import net.neet.zoom.core.designsystem.component.ZoomIconButton
 import net.neet.zoom.core.designsystem.component.ZoomNavBar
 import net.neet.zoom.core.designsystem.component.ZoomSection
@@ -39,8 +50,21 @@ fun TripsScreen(
     onClear: () -> Unit,
 ) {
     val c = ZoomTheme.colors
+    var confirmClear by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        ZoomNavBar("行程记录", onBack)
+        ZoomNavBar("行程记录", onBack) {
+            if (trips.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(ZoomTheme.dimens.rXs))
+                        .background(c.card2)
+                        .clickable { confirmClear = true }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
+                    BasicText("清空", style = ZoomType.subhead.copy(color = c.alert, fontWeight = FontWeight.Medium))
+                }
+            }
+        }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp)) {
             if (trips.isEmpty()) {
                 item {
@@ -65,12 +89,31 @@ fun TripsScreen(
                     }
                 }
                 trips.byMonth().forEach { (key, list) ->
-                    item { ZoomSection(monthLabel(key), "清空", onClear) }
+                    item { ZoomSection(monthLabel(key)) }
                     items(list) { trip ->
                         TripRow(trip, batteryKwh)
                         Spacer(Modifier.height(8.dp))
                     }
                 }
+            }
+        }
+    }
+    if (confirmClear) {
+        ZoomDialog(onDismiss = { confirmClear = false }) {
+            BasicText("清空全部行程记录？", style = ZoomType.headline.copy(color = c.text))
+            Spacer(Modifier.height(6.dp))
+            BasicText("将删除所有月份的本地采样行程记录，且无法恢复。", style = ZoomType.subhead.copy(color = c.text2))
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ZoomButton("取消", { confirmClear = false }, Modifier.weight(1f), ZoomButtonStyle.Secondary)
+                ZoomButton(
+                    "清空",
+                    {
+                        confirmClear = false
+                        onClear()
+                    },
+                    Modifier.weight(1f),
+                )
             }
         }
     }
@@ -126,10 +169,11 @@ fun ReportScreen(
                                     Metric("百公里", "${it.km1()} kWh")
                                 }
                             }
-                            if (batteryKwh <= 0) {
+                            if (batteryKwh > 0) {
                                 Spacer(Modifier.height(12.dp))
+                                val cap = "%.2f".format(java.util.Locale.US, batteryKwh).trimEnd('0').trimEnd('.')
                                 BasicText(
-                                    "在能量页填一次电池容量，这里就能算出电耗。",
+                                    "按 $cap kWh 电池容量估算",
                                     style = ZoomType.caption.copy(color = c.text3),
                                 )
                             }

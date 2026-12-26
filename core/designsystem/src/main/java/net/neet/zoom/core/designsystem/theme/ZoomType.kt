@@ -38,8 +38,8 @@ object ZoomType {
     val footnote = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
     val caption = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.02.em)
 
-    /** 首页续航：超细大字，只此一处。 */
-    val hero = TextStyle(fontFamily = ZoomNumFamily, fontWeight = FontWeight.ExtraLight, fontSize = 88.sp, lineHeight = 81.sp, letterSpacing = (-0.045).em, fontFeatureSettings = "tnum")
+    /** 首页续航：细体大字，只此一处。 */
+    val hero = TextStyle(fontFamily = ZoomNumFamily, fontWeight = FontWeight.Light, fontSize = 68.sp, lineHeight = 64.sp, letterSpacing = (-0.045).em, fontFeatureSettings = "tnum")
 }
 
 /** 正文里的数字：同字号，换成等宽数字字体。 */

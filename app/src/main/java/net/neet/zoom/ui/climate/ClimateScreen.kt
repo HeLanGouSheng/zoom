@@ -4,6 +4,7 @@ import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -39,6 +42,7 @@ import net.neet.zoom.core.designsystem.component.PillKind
 import net.neet.zoom.core.designsystem.component.ZoomButton
 import net.neet.zoom.core.designsystem.component.ZoomCard
 import net.neet.zoom.core.designsystem.component.ZoomDialog
+import net.neet.zoom.core.designsystem.component.ZoomIcon
 import net.neet.zoom.core.designsystem.component.ZoomListRow
 import net.neet.zoom.core.designsystem.component.ZoomNavBar
 import net.neet.zoom.core.designsystem.component.ZoomPill
@@ -326,9 +330,36 @@ private fun AirPlanDialog(
         )
         ZoomListRow(
             "温度",
-            trailing = { TimeChip("${formatAirTemp(t)}°") },
+            trailing = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(c.card2)
+                            .clickable(enabled = t > AirTempMin) { t = snapAirTemp(t - 1f) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ZoomIcon(ZoomIcons.Minus, Modifier.size(14.dp), if (t > AirTempMin) c.text else c.text3)
+                    }
+                    TimeChip("${formatAirTemp(t)}°")
+                    Box(
+                        Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(c.card2)
+                            .clickable(enabled = t < AirTempMax) { t = snapAirTemp(t + 1f) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ZoomIcon(ZoomIcons.Plus, Modifier.size(14.dp), if (t < AirTempMax) c.text else c.text3)
+                    }
+                }
+            },
             showChevron = false,
-            onClick = { t = snapAirTemp(if (t >= AirTempMax) AirTempMin else t + 1f) },
+            onClick = null,
         )
         Spacer(Modifier.height(10.dp))
         BasicText("重复", style = ZoomType.subhead.copy(color = c.text2))

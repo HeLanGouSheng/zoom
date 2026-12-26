@@ -46,6 +46,7 @@ import net.neet.zoom.core.designsystem.theme.ZoomType
 import net.neet.zoom.core.model.normalizeAirTemperature
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -141,6 +142,13 @@ private fun TempDial(
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val minDownR = 72.dp.toPx()
+                        val maxDownR = 132.dp.toPx()
+                        val minDragR = 48.dp.toPx()
+                        val downDist = hypot(down.position.x - cx, down.position.y - cy)
+                        if (downDist < minDownR || downDist > maxDownR) return@awaitEachGesture
                         var last = t
                         fun apply(pos: Offset) {
                             val next = tempAt(pos, size.width.toFloat(), size.height.toFloat())
@@ -156,7 +164,9 @@ private fun TempDial(
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull() ?: break
                             if (!change.pressed) break
-                            apply(change.position)
+                            if (hypot(change.position.x - cx, change.position.y - cy) >= minDragR) {
+                                apply(change.position)
+                            }
                             change.consume()
                         }
                         commitState.value(last)

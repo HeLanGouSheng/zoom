@@ -346,7 +346,7 @@ private fun HealthSheet(h: VehicleHealth) {
     }
 
     if (h.tyres.isNotEmpty()) {
-        HealthGroup("胎压") {
+        HealthGroup("胎压 · 21寸冷胎参考 2.9 bar（290 kPa）") {
             h.tyres.forEach { t -> HealthRow(t.label, t.text, alert = t.warning) }
         }
     }
@@ -358,7 +358,12 @@ private fun HealthSheet(h: VehicleHealth) {
                 HealthRow("单体电压", "${p.cellMinVolt} ~ ${p.cellMaxVolt} V")
             }
             if (p.tempSpread >= 0) {
-                HealthRow("电芯温度", "${p.tempMin} ~ ${p.tempMax} ℃（差 ${p.tempSpread}℃）")
+                val tag = p.tempStatus.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                HealthRow("电芯温度", "${p.tempMin} ~ ${p.tempMax} ℃（差 ${p.tempSpread}℃$tag）")
+                BasicText(
+                    "参考：理想电芯温度 15~35℃，静置温差 ≤ 5℃",
+                    style = ZoomType.caption.copy(color = c.text3),
+                )
             }
             if (p.insulationKohm > 0) HealthRow("绝缘电阻", "${p.insulationKohm} kΩ")
             if (p.totalVolt > 0.0) HealthRow("总电压", "${p.totalVolt} V")

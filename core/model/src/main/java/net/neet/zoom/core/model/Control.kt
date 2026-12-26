@@ -260,6 +260,7 @@ fun VehicleSnapshot.applyControl(request: ControlRequest): VehicleSnapshot {
         ControlCmd.ReservationBatteryHeating -> copy(
             batteryHeatOn = true,
             batteryHeatHm = p["stopTime"]?.let(::hmOf)?.ifBlank { batteryHeatHm } ?: batteryHeatHm,
+            batteryHeatStopTime = p["stopTime"]?.ifBlank { batteryHeatStopTime } ?: batteryHeatStopTime,
             batteryHeatTaskId = p["taskId"] ?: batteryHeatTaskId,
         )
         ControlCmd.CancelReserveBatteryHeating -> copy(batteryHeatOn = false)

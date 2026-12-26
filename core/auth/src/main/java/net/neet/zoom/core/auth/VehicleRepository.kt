@@ -373,7 +373,12 @@ class VehicleRepository @Inject constructor(
                 out = if (task != null) {
                     out.mergeHeatTask(task).copy(batteryHeatSynced = true)
                 } else {
-                    out.copy(batteryHeatSynced = true, batteryHeatOn = false, batteryHeatHm = "")
+                    out.copy(
+                        batteryHeatSynced = true,
+                        batteryHeatOn = false,
+                        batteryHeatHm = "",
+                        batteryHeatStopTime = "",
+                    )
                 }
             }
             is Outcome.Err -> out = out.copy(batteryHeatSynced = false)
@@ -426,10 +431,12 @@ class VehicleRepository @Inject constructor(
     }
 
     private fun VehicleSnapshot.mergeHeatTask(task: JsonObject): VehicleSnapshot {
-        val hm = hmOf(task.str("timeHour")).ifBlank { hmOf(task.str("stopTime")) }
+        val stop = task.str("stopTime")
+        val hm = hmOf(task.str("timeHour")).ifBlank { hmOf(stop) }
         return copy(
             batteryHeatOn = task.bool("active"),
             batteryHeatHm = hm,
+            batteryHeatStopTime = stop,
             batteryHeatTaskId = task.str("taskId", "id"),
         )
     }

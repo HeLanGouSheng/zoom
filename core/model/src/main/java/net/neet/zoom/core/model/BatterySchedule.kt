@@ -130,3 +130,48 @@ private fun wallClock(hm: String, nextDay: Boolean): String {
     cal.set(Calendar.MILLISECOND, 0)
     return SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(cal.time)
 }
+
+/** 计算当前时间加上 [minutes] 分钟后的 `HH:mm`（自动跨午夜）。 */
+fun heatTimeAfterMinutes(minutes: Int = 30): String {
+    val cal = Calendar.getInstance()
+    cal.add(Calendar.MINUTE, minutes)
+    return "%02d:%02d".format(
+        Locale.US,
+        cal.get(Calendar.HOUR_OF_DAY),
+        cal.get(Calendar.MINUTE),
+    )
+}
+
+/** 把云端 `stopTime`（`yyyy-MM-dd HH:mm:ss`）格式化成带日期的易读文案（今天 / 明天 / 已过期）。 */
+fun formatHeatStopTime(stopTime: String, fallbackHm: String): String {
+    val raw = stopTime.trim()
+    val parsed = runCatching {
+        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(raw)
+    }.getOrNull() ?: return hmOf(fallbackHm)
+
+    val now = Calendar.getInstance()
+    val target = Calendar.getInstance().apply { time = parsed }
+    val hm = SimpleDateFormat("HH:mm", Locale.getDefault()).format(parsed)
+    val md = SimpleDateFormat("MM-dd", Locale.getDefault()).format(parsed)
+
+    if (target.before(now)) {
+        return "已过期 · $md $hm"
+    }
+
+    val sameYear = now.get(Calendar.YEAR) == target.get(Calendar.YEAR)
+    val dayDiff = target.get(Calendar.DAY_OF_YEAR) - now.get(Calendar.DAY_OF_YEAR)
+    return when {
+        sameYear && dayDiff == 0 -> "今天 $hm"
+        sameYear && dayDiff == 1 -> "明天 $hm"
+        else -> {
+            val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DATE, 1) }
+            if (tomorrow.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
+                tomorrow.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
+            ) {
+                "明天 $hm"
+            } else {
+                "$md $hm"
+            }
+        }
+    }
+}

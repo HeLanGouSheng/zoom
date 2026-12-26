@@ -65,6 +65,7 @@ data class VehicleSnapshot(
     val chargeWeeks: String = "1,2,3,4,5,6,7",
     val batteryHeatOn: Boolean = false,
     val batteryHeatHm: String = "",
+    val batteryHeatStopTime: String = "",
     val batteryHeatTaskId: String = "",
     val chargePower: String = "",
     val remainChargeTime: String = "",

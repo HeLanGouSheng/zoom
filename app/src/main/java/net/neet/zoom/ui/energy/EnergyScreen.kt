@@ -4,6 +4,7 @@ import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import net.neet.zoom.core.designsystem.component.ZoomListRow
 import net.neet.zoom.core.designsystem.component.ZoomPageHeader
 import net.neet.zoom.core.designsystem.component.ZoomSection
 import net.neet.zoom.core.designsystem.component.ZoomSwitch
+import net.neet.zoom.core.designsystem.component.zoomChip
 import net.neet.zoom.core.designsystem.component.zoomPanePadding
 import net.neet.zoom.core.designsystem.icon.ZoomIcons
 import net.neet.zoom.core.designsystem.theme.ZoomTheme
@@ -42,6 +44,8 @@ import net.neet.zoom.core.model.CarFeatures
 import net.neet.zoom.core.model.ChargePlan
 import net.neet.zoom.core.model.VehicleHealth
 import net.neet.zoom.core.model.VehicleSnapshot
+import net.neet.zoom.core.model.formatHeatStopTime
+import net.neet.zoom.core.model.heatTimeAfterMinutes
 import net.neet.zoom.core.model.km1
 import net.neet.zoom.core.model.parseHm
 
@@ -72,11 +76,15 @@ fun EnergyScreen(
     val power = formatMetric(vehicle.chargePower, "kW")
     val remain = vehicle.remainChargeTime.ifBlank { "—" }
     val pack = vehicle.health.pack
-    val batteryHeatSub = if (pack != null && pack.tempSpread >= 0) {
-        "当前电芯 ${pack.tempMin}~${pack.tempMax}℃ · 寒冷天气快充前开启可提升功率与续航"
-    } else {
-        "寒冷天气开启电池预热，延长续航"
+    val batteryHeatSub = buildString {
+        if (pack != null && pack.tempSpread >= 0) {
+            val tag = pack.tempStatus.takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
+            append("当前电芯 ${pack.tempMin}~${pack.tempMax}℃$tag · ")
+        }
+        append("按出发时刻预约预热；距出发 ≤ 20 分钟自动顺延次日，用完如未自动关闭可手动关闭")
     }
+    val heatTimeText = formatHeatStopTime(vehicle.batteryHeatStopTime, vehicle.batteryHeatHm)
+        .ifBlank { if (vehicle.batteryHeatSynced) "未设置" else "未同步" }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = zoomPanePadding()) {
         item {
             ZoomPageHeader(
@@ -143,16 +151,49 @@ fun EnergyScreen(
                         )
                     }
                     Spacer(Modifier.size(12.dp))
-                    ZoomSwitch(vehicle.batteryHeatOn, onToggle = onToggleBatteryHeat)
+                    ZoomSwitch(
+                        vehicle.batteryHeatOn,
+                        onToggle = {
+                            if (!vehicle.batteryHeatOn && vehicle.batteryHeatHm.isBlank()) {
+                                pickTime(context, heatTimeAfterMinutes(30), c.isDark, onSaveHeatTime)
+                            } else {
+                                onToggleBatteryHeat()
+                            }
+                        },
+                    )
                 }
                 ZoomListRow(
                     "出发时刻",
                     divider = false,
-                    trailing = { TimeChip(vehicle.batteryHeatHm.ifBlank { if (vehicle.batteryHeatSynced) "未设置" else "未同步" }) },
+                    trailing = { TimeChip(heatTimeText) },
                     onClick = {
-                        pickTime(context, vehicle.batteryHeatHm.ifBlank { "07:00" }, c.isDark, onSaveHeatTime)
+                        pickTime(context, vehicle.batteryHeatHm.ifBlank { heatTimeAfterMinutes(30) }, c.isDark, onSaveHeatTime)
                     },
                 )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+                ) {
+                    listOf(
+                        "30 分钟后出发" to 30,
+                        "1 小时后出发" to 60,
+                    ).forEach { (label, mins) ->
+                        Box(
+                            Modifier
+                                .zoomChip(c)
+                                .clickable { onSaveHeatTime(heatTimeAfterMinutes(mins)) }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        ) {
+                            BasicText(
+                                label,
+                                style = ZoomType.subhead.copy(
+                                    color = c.text,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                            )
+                        }
+                    }
+                }
             }
         }
         item { ZoomSection("数据") }
@@ -196,7 +237,10 @@ private fun PackCard(health: VehicleHealth) {
         }
         listOfNotNull(
             p.cellSpreadMv.takeIf { it >= 0 }?.let { "单体压差" to "$it mV" },
-            p.tempSpread.takeIf { it >= 0 }?.let { "电芯温差" to "$it ℃（${p.tempMin}~${p.tempMax}）" },
+            p.tempSpread.takeIf { it >= 0 }?.let {
+                val tag = p.tempStatus.takeIf { s -> s.isNotBlank() }?.let { s -> " · $s" }.orEmpty()
+                "电芯温度" to "${p.tempMin}~${p.tempMax}℃（差 ${it}℃$tag）"
+            },
             p.insulationKohm.takeIf { it > 0 }?.let { "绝缘电阻" to "$it kΩ" },
             p.totalVolt.takeIf { it > 0.0 }?.let { "总电压" to "$it V" },
             p.auxVolt.takeIf { it > 0.0 }?.let { "低压蓄电池" to "$it V" },
@@ -206,6 +250,13 @@ private fun PackCard(health: VehicleHealth) {
                 BasicText(label, Modifier.weight(1f), style = ZoomType.subhead.copy(color = c.text2))
                 BasicText(value, style = ZoomType.subhead.copy(color = c.text, fontWeight = FontWeight.Medium))
             }
+        }
+        if (p.tempSpread >= 0) {
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                "参考：理想电芯温度 15~35℃，静置温差 ≤ 5℃",
+                style = ZoomType.caption.copy(color = c.text3),
+            )
         }
     }
 }

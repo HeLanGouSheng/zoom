@@ -89,7 +89,12 @@ data class TyreReading(
     val kpa: Int,
     val warning: Boolean,
 ) {
-    val text: String get() = if (kpa > 0) "$kpa kPa" else "未上报"
+    val text: String
+        get() = if (kpa > 0) {
+            "${"%.2f".format(java.util.Locale.US, kpa / 100.0)} bar（$kpa kPa）"
+        } else {
+            "未上报"
+        }
 }
 
 /**
@@ -113,6 +118,16 @@ data class PackReading(
 
     val tempSpread: Int
         get() = if (tempMax == 0 && tempMin == 0) -1 else tempMax - tempMin
+
+    val tempStatus: String
+        get() = when {
+            tempSpread < 0 -> ""
+            tempMin < 0 -> "偏冷·建议预热"
+            tempMin < 10 -> "偏冷"
+            tempMax > 45 -> "偏高"
+            tempMin >= 15 && tempMax <= 35 -> "理想"
+            else -> "正常"
+        }
 
     val hasData: Boolean
         get() = cellMaxVolt > 0.0 || insulationKohm > 0 || totalVolt > 0.0 || auxVolt > 0.0

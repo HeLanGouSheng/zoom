@@ -792,10 +792,7 @@ private fun FuelGlyph(level: Float, c: ZoomColors) {
 private fun chargeNote(v: VehicleSnapshot): String = when {
     v.charging -> formatPower(v.chargePower)?.let { "充电中 · $it" } ?: "充电中"
     v.gunConnected -> "已插枪 · 未开始充电"
-    !v.chargeTasksSynced -> "预约未同步"
-    v.chargeReserveOn -> "预约 ${v.chargeWindowText}"
-    v.chargeWindowText.isNotBlank() -> "未启用 · ${v.chargeWindowText}"
-    else -> "未预约充电"
+    else -> "未插枪"
 }
 
 /**
@@ -1107,7 +1104,7 @@ private fun StatusList(
             when {
                 !v.health.synced -> "下拉同步车况后显示"
                 !v.health.allClear -> v.health.summary
-                meanKpa != null -> "胎压 $meanKpa kPa · 无报警"
+                meanKpa != null -> "胎压 ${"%.2f".format(Locale.US, meanKpa / 100.0)} bar（$meanKpa kPa）· 无报警"
                 else -> "报警位 ${v.health.alarms.size} 项全部正常"
             },
             onHealth,
@@ -1179,11 +1176,19 @@ private fun ConfirmSheet(title: String, sub: String, ok: String, onDismiss: () -
 }
 
 private fun parseC(raw: String): Float? {
-    val t = raw.trim().trimEnd('°').trim()
+    val t = raw.trim().trimEnd('℃', '°').trim()
     if (t.isBlank()) return null
     if (t.equals("LO", true)) return 18f
     if (t.equals("HI", true)) return 32f
-    return t.filter { it.isDigit() || it == '.' }.toFloatOrNull()
+    val cleaned = buildString(t.length) {
+        t.forEach { ch ->
+            when {
+                ch.isDigit() || ch == '.' -> append(ch)
+                ch == '-' && isEmpty() -> append(ch)
+            }
+        }
+    }
+    return cleaned.toFloatOrNull()
 }
 
 private fun formatPower(raw: String): String? {
